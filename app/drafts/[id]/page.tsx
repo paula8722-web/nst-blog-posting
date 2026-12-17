@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { formatKoreanDate } from "@/lib/dates";
 import { getDraftById, signedPhotoUrls } from "@/lib/drafts";
-import { checkDraft } from "@/lib/draft-rules";
 import { DraftView } from "./draft-view";
 
 export default function DraftPage({ params }: PageProps<"/drafts/[id]">) {
@@ -28,19 +27,17 @@ async function DraftSection({ params }: { params: PageProps<"/drafts/[id]">["par
   if (!draft) notFound();
 
   const photoUrls = await signedPhotoUrls(draft.photo_paths);
-  const problems =
-    draft.status === "ready" ? checkDraft({ title: draft.title ?? "", body: draft.body ?? "" }).problems : [];
 
   return (
     <DraftView
+      // 저장 후 새 내용으로 화면을 다시 그리도록 수정 시각을 key로 쓴다
+      key={draft.updated_at}
       id={draft.id}
       dateLabel={formatKoreanDate(draft.publish_date)}
       status={draft.status}
       title={draft.title ?? ""}
       body={draft.body ?? ""}
-      memo={draft.memo}
       photoUrls={photoUrls}
-      problems={problems}
     />
   );
 }

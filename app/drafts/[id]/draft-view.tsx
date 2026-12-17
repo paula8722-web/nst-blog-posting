@@ -1,8 +1,9 @@
 "use client";
-// 초안 보기: 대기 중이면 AI 초안 만들기를 시작하고, 다 되면 제목·본문을 보여 준다.
+// 초안 보기: 대기 중이면 AI 초안 만들기를 시작하고, 다 되면 수정·복사 화면을 보여 준다.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { DraftStatus } from "@/lib/drafts";
+import { DraftEditor } from "./draft-editor";
 
 type Props = {
   id: string;
@@ -10,9 +11,7 @@ type Props = {
   status: DraftStatus;
   title: string;
   body: string;
-  memo: string;
   photoUrls: string[];
-  problems: string[];
 };
 
 export function DraftView(props: Props) {
@@ -76,17 +75,7 @@ export function DraftView(props: Props) {
       )}
 
       {props.status === "ready" && !generating && (
-        <article className="mt-6">
-          {props.problems.length > 0 && (
-            <ul className="mb-4 list-disc rounded-lg bg-amber-50 py-2 pl-8 pr-3 text-sm text-amber-900">
-              {props.problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-          <h1 className="text-xl font-bold">{props.title}</h1>
-          <div className="mt-4 whitespace-pre-wrap leading-7">{props.body}</div>
-        </article>
+        <DraftEditor id={props.id} title={props.title} body={props.body} photoUrls={props.photoUrls} />
       )}
     </div>
   );
