@@ -54,6 +54,17 @@ export function UploadForm({ dateLabel }: { dateLabel: string }) {
     }
   }
 
+  // 사진 순서 바꾸기: 앞(-1) 또는 뒤(+1) 사진과 자리를 바꾼다. AI는 이 순서대로 [사진 1], [사진 2]…를 쓴다
+  function movePhoto(index: number, step: -1 | 1) {
+    setPhotos((prev) => {
+      const target = index + step;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
   function removePhoto(index: number) {
     setPhotos((prev) => {
       URL.revokeObjectURL(prev[index].preview);
@@ -102,6 +113,9 @@ export function UploadForm({ dateLabel }: { dateLabel: string }) {
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
           ⚠️ 고객 얼굴, 집 호수, 차량 번호판이 찍히지 않았는지 확인하세요.
         </p>
+        {photos.length > 1 && (
+          <p className="mt-2 text-xs text-neutral-500">← → 버튼으로 순서를 바꿀 수 있어요. 이 순서대로 글에 들어가요.</p>
+        )}
         <div className="mt-3 grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
             <div key={p.preview} className="relative aspect-square overflow-hidden rounded-lg bg-neutral-100">
@@ -116,6 +130,28 @@ export function UploadForm({ dateLabel }: { dateLabel: string }) {
               >
                 ✕
               </button>
+              {photos.length > 1 && (
+                <div className="absolute inset-x-1 bottom-1 flex justify-between">
+                  <button
+                    type="button"
+                    onClick={() => movePhoto(i, -1)}
+                    disabled={i === 0}
+                    aria-label={`사진 ${i + 1}번을 앞으로`}
+                    className="h-8 w-8 rounded-full bg-black/60 text-white disabled:invisible"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => movePhoto(i, 1)}
+                    disabled={i === photos.length - 1}
+                    aria-label={`사진 ${i + 1}번을 뒤로`}
+                    className="h-8 w-8 rounded-full bg-black/60 text-white disabled:invisible"
+                  >
+                    →
+                  </button>
+                </div>
+              )}
             </div>
           ))}
           {photos.length < MAX_PHOTOS && (
