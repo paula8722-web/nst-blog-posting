@@ -28,8 +28,14 @@ if (-not $existing.ContainsKey("SUPABASE_URL")) { $toAdd["SUPABASE_URL"] = "http
 if (-not $existing.ContainsKey("SUPABASE_SECRET_KEY")) {
   if (-not $existing["SUPABASE_ACCESS_TOKEN"]) { throw ".env에 SUPABASE_ACCESS_TOKEN이 없습니다." }
   $env:SUPABASE_ACCESS_TOKEN = $existing["SUPABASE_ACCESS_TOKEN"]
-  $raw = npx --yes supabase@latest projects api-keys --project-ref $projectRef -o json 2>$null
-  $keys = ($raw -join "`n") | ConvertFrom-Json
+  # Supabase 도구가 경고 문구를 내도 멈추지 않게, 이 명령 동안만 오류 멈춤을 끈다
+  $ErrorActionPreference = "Continue"
+  $raw = cmd /c "npx --yes supabase@latest projects api-keys --remote=$projectRef -o json 2>nul"
+  $ErrorActionPreference = "Stop"
+  $jsonText = ($raw -join "`n")
+  $start = $jsonText.IndexOf("[")
+  if ($start -lt 0) { throw "Supabase 키 목록을 받아 오지 못했습니다." }
+  $keys = $jsonText.Substring($start) | ConvertFrom-Json
   $service = $keys | Where-Object { $_.name -eq "service_role" } | Select-Object -First 1
   if (-not $service -or -not $service.api_key) { throw "Supabase 서버용 키를 받아 오지 못했습니다." }
   $toAdd["SUPABASE_SECRET_KEY"] = [string]$service.api_key
@@ -39,8 +45,11 @@ if (-not $existing.ContainsKey("SUPABASE_SECRET_KEY")) {
 if (-not $existing.ContainsKey("SESSION_SECRET")) { $toAdd["SESSION_SECRET"] = New-RandomSecret }
 if (-not $existing.ContainsKey("CRON_SECRET")) { $toAdd["CRON_SECRET"] = New-RandomSecret }
 
-# 직접 값을 넣어야 하는 칸 (빈 값으로 이름만 추가)
-foreach ($name in @("KAKAO_REST_API_KEY", "KAKAO_CLIENT_SECRET", "KAKAO_ALLOWED_USER_ID", "ANTHROPIC_API_KEY")) {
+# 앱 잠금 비밀번호: 개발 중 임시 값. Vercel 배포 직전에 반드시 새 비밀번호로 바꾼다
+if (-not $existing.ContainsKey("APP_PASSWORD")) { $toAdd["APP_PASSWORD"] = "1234" }
+
+# 직접 값을 넣어야 하는 칸 (빈 값으로 이름만 추가): 알림 메일용 Gmail 주소와 구글 앱 비밀번호
+foreach ($name in @("GMAIL_USER", "GMAIL_APP_PASSWORD")) {
   if (-not $existing.ContainsKey($name)) { $toAdd[$name] = "" }
 }
 

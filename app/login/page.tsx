@@ -1,4 +1,4 @@
-// 로그인 화면: '카카오로 로그인' 버튼 하나와, 실패했을 때의 안내 문구
+// 로그인 화면: 비밀번호 입력 칸과 '들어가기' 버튼, 실패했을 때의 안내 문구
 import { Suspense } from "react";
 import { LoginError } from "./login-error";
 
@@ -17,13 +17,26 @@ export default function LoginPage() {
           <LoginError />
         </Suspense>
 
-        {/* 버튼을 누르면 카카오 로그인 화면으로 이동한다 */}
-        <a
-          href="/api/auth/kakao/login"
-          className="mt-8 flex h-12 w-full items-center justify-center rounded-lg bg-[#FEE500] font-semibold text-black/85 hover:brightness-95"
-        >
-          카카오로 로그인
-        </a>
+        {/* 비밀번호를 서버로 보내 확인한다 */}
+        <form action="/api/auth/login" method="post" className="mt-8 text-left">
+          <label htmlFor="password" className="text-sm font-medium">
+            비밀번호
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className="mt-2 h-12 w-full rounded-lg border border-neutral-300 px-4 text-base outline-none focus:border-neutral-900"
+          />
+          <button
+            type="submit"
+            className="mt-4 h-12 w-full rounded-lg bg-neutral-900 font-semibold text-white hover:bg-neutral-700"
+          >
+            들어가기
+          </button>
+        </form>
       </div>
     </main>
   );
