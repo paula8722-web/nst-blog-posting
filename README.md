@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NST시공 실제사례 네이버 포스팅 도우미
 
-## Getting Started
+시공 현장 사진과 짧은 메모를 올리면, AI가 **다음 날 아침 8시에 올릴 네이버 블로그 시공 실제사례 글 초안**을 만들어 주는 웹 앱입니다.
 
-First, run the development server:
+- 접속 주소: https://nst-blog-posting.vercel.app (비밀번호로 잠겨 있습니다)
+- 기획서: [PRD.md](PRD.md)
+- 구현 계획: [PLAN.md](PLAN.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 왜 만들었나요
+
+NST시공은 대부분의 시간을 외부 현장에서 보내서, 블로그에 시공 사례를 꾸준히 올리기 어렵습니다. 글 한 편에 1시간 이상 걸리던 작업을 **사진 + 메모 → AI 초안 → 확인·복사** 흐름으로 10분 안에 끝내는 것이 목표입니다.
+
+## 주요 기능
+
+| 기능 | 설명 |
+|---|---|
+| 비밀번호 잠금 | 정해 둔 비밀번호를 아는 사람만 들어옵니다. 한 번 들어가면 30일 유지됩니다. |
+| 사진 + 메모 올리기 | 휴대폰에서 사진(최대 10장)과 메모를 올립니다. 사진은 자동으로 줄여 올리고, ← → 버튼으로 순서를 바꿀 수 있습니다. 발행일은 내일로 고정됩니다. |
+| AI 초안 만들기 | 사진과 메모를 보고 정해진 틀(현장 소개 → 시공 과정 → 사용 자재 → 마무리)로 1,000~1,500자 초안을 씁니다. 가격과 메모에 없는 정보는 쓰지 않습니다. |
+| 확인·수정·복사 | 글자 수와 규칙 위반을 바로 보여 주고, 저장과 제목·본문 복사를 할 수 있습니다. |
+| 밤 10시 알림 | 매일 밤 10시에 내일 초안이 없으면 네이버 메일로 알려 줍니다. |
+
+> 네이버 블로그에 직접 자동 업로드하지는 않습니다. 발행은 사용자가 초안을 확인한 뒤 네이버 예약 발행으로 직접 합니다.
+
+## 기술 스택
+
+- **Next.js** (App Router, TypeScript, Tailwind CSS): 화면과 서버 코드
+- **Vercel**: 배포와 매일 밤 10시 자동 실행(Cron)
+- **OpenAI API**: 사진과 메모를 보고 초안 작성
+- **Supabase**: 초안 기록(DB)과 사진 보관(비공개 Storage)
+- **네이버 메일 SMTP**: 알림 메일 발송
+- **Vitest**: 초안 규칙·날짜 계산 테스트
+
+## 폴더 구조
+
+```
+app/                화면과 API
+  page.tsx          첫 화면 (내일 글 있음/없음, 사진 올리기)
+  login/            비밀번호 입력 화면
+  drafts/[id]/      초안 확인·수정·복사 화면
+  api/              로그인, 초안 저장·생성, 밤 10시 알림
+lib/                AI 호출, 초안 규칙 검사, 날짜 계산, 저장소, 메일
+proxy.ts            로그인하지 않은 접근을 막는 잠금
+supabase/migrations 저장소 표·보관함 만드는 SQL
+vercel.json         매일 13:00 UTC(한국 밤 10시) 알림 예약
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 직접 실행하기
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. 패키지를 설치합니다.
+   ```bash
+   npm install
+   ```
+2. `.env` 파일을 만들고 아래 이름의 값을 채웁니다. (값은 저장소에 올리지 않습니다)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   | 이름 | 용도 |
+   |---|---|
+   | `OPENAI_API_KEY` | OpenAI API 키 |
+   | `SUPABASE_URL` | Supabase 프로젝트 주소 |
+   | `SUPABASE_SECRET_KEY` | Supabase 서버용 키 (서버에서만 사용) |
+   | `APP_PASSWORD` | 앱 잠금 비밀번호 |
+   | `SESSION_SECRET` | 로그인 쿠키 서명용 임의 문자열 |
+   | `CRON_SECRET` | 밤 10시 알림 주소 보호용 임의 문자열 |
+   | `NAVER_MAIL_USER` | 알림을 보내고 받을 네이버 아이디 |
+   | `NAVER_MAIL_PASSWORD` | 네이버 애플리케이션 비밀번호 |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. `supabase/migrations`의 SQL로 저장소를 만든 뒤 개발 서버를 띄웁니다.
+   ```bash
+   npm run dev
+   ```
+4. 검사와 테스트
+   ```bash
+   npm run lint
+   npm run build
+   npm test
+   ```

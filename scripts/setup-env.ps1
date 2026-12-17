@@ -45,8 +45,8 @@ if (-not $existing.ContainsKey("SUPABASE_SECRET_KEY")) {
 if (-not $existing.ContainsKey("SESSION_SECRET")) { $toAdd["SESSION_SECRET"] = New-RandomSecret }
 if (-not $existing.ContainsKey("CRON_SECRET")) { $toAdd["CRON_SECRET"] = New-RandomSecret }
 
-# 앱 잠금 비밀번호: 개발 중 임시 값. Vercel 배포 직전에 반드시 새 비밀번호로 바꾼다
-if (-not $existing.ContainsKey("APP_PASSWORD")) { $toAdd["APP_PASSWORD"] = "1234" }
+# 앱 잠금 비밀번호: 공개 저장소에 값이 남지 않도록 빈 칸으로 이름만 추가한다. 값은 직접 넣는다
+if (-not $existing.ContainsKey("APP_PASSWORD")) { $toAdd["APP_PASSWORD"] = "" }
 
 # 직접 값을 넣어야 하는 칸 (빈 값으로 이름만 추가): 알림 메일용 네이버 메일 주소와 비밀번호
 foreach ($name in @("NAVER_MAIL_USER", "NAVER_MAIL_PASSWORD")) {
