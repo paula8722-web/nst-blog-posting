@@ -81,7 +81,7 @@ export function UploadForm({ dateLabel }: { dateLabel: string }) {
       }
       setPhotos([]);
       setMemo("");
-      router.refresh();
+      router.push(`/drafts/${data.id}`);
     } catch {
       setError("인터넷 연결을 확인하고 다시 시도해 주세요.");
     } finally {
